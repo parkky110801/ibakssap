@@ -1011,9 +1011,9 @@ html.dark .lgd li::before{opacity:.9}
 <li class="ga">학번은 명단 확인에만 쓰고 계정에 저장되지 않아요.</li>
 <li class="ga">이름과 아이디는 다른 사용자와 겹칠 수 없어요. 같은 이름의 친구가 있다면 관리자에게 문의해 주세요.</li>
 <li class="gf">처음 들어오면 <b>Google 계정으로 시작하기</b>를 눌러 학교 계정(gs학번@gs.hs.kr)으로 로그인하세요.</li>
-<li class="gf">학교 계정이면 학번과 이름이 자동으로 들어가요. <b>아이디</b>만 정하면 바로 가입돼요. 다음부터는 Google 로그인만 하면 자동으로 로그인돼요.</li>
-<li class="gf">학교 계정이 아니면 이름과 아이디를 입력해 가입 신청을 하세요. 관리자가 승인하면 이용할 수 있어요.</li>
-<li class="gf">아이디는 다른 사용자와 겹칠 수 없어요. 학번 하나에 계정 하나만 만들 수 있어요.</li>
+<li class="gf">처음 로그인하면 계정이 자동으로 만들어져요. 학교 계정이면 학번과 이름이 자동으로 들어가고 바로 이용할 수 있어요. 아이디는 이메일 앞부분(예: gs26036)으로 정해져요.</li>
+<li class="gf">학교 계정이 아니면 가입 신청이 자동으로 보내지고, 관리자가 승인하면 이용할 수 있어요.</li>
+<li class="gf">학번 하나에 계정 하나만 만들 수 있어요. 다음부터는 Google 로그인만 하면 자동으로 로그인돼요.</li>
 <li>학기별 과목, 개념 정리 노트, 공유 파일, 댓글 등 학습 자료는 로그인해야 이용할 수 있어요.</li>
 <li>로그인하면 수강계획과 성적이 계정에 저장돼요.</li>
 <li class="ga">수강계획, 성적, 학습 계획표, 공부 시간 기록, 즐겨찾기는 내 비밀번호로 암호화한 뒤 저장돼요. 관리자도, 서버를 운영하는 곳도 내용을 볼 수 없으니 안심하고 쓰세요.</li>
@@ -1456,13 +1456,25 @@ const FBM=!!window.ibsFB
 let fbU=null,fbSt=''
 const fbSchool=u=>{const m=/^gs(\d{4,10})@gs\.hs\.kr$/i.exec(u?.email||'');return m?m[1]:''}
 const fbName=u=>String(u?.displayName||'').replace(/^\s*\d{4,10}\s*/,'').replace(/\s*\(?\d{4,10}\)?\s*$/,'').trim()
+// 처음 Google 로그인하면 계정을 자동으로 만듦: 학교 계정은 바로 가입, 다른 계정은 승인 대기
+async function fbCreate(u,db){
+try{const sch=fbSchool(u),nm=(sch?fbName(u):String(u.displayName||'').trim())||String(u.email||'').split('@')[0]
+if(sch&&(await timeout(db.doc('used/s'+sch).get(),10000)).exists){fbSt='dup';return null}
+let b=String(u.email||'').split('@')[0].replace(/[^A-Za-z0-9]/g,'').slice(0,16);if(b.length<4)b=(b+'user').slice(0,8)
+let id=b
+for(let i=2;i<100;i++){if(id.toLowerCase()!==ADMIN_ID&&!(await timeout((await accDoc(id)).get(),10000)).exists)break;id=b+i}
+await timeout((await accDoc(id)).set({id,name:nm.slice(0,30),created:Date.now(),status:sch?'active':'pending',g:u.uid,email:u.email||'',...(sch?{sno:sch}:{})}),10000)
+if(sch)await timeout(db.doc('used/s'+sch).set({at:Date.now()}),10000)
+await timeout(db.doc('gidx/'+u.uid).set({id}),10000)
+return{id}}catch(x){fbSt='err';return null}
+}
 async function fbAuto(){
 const u=fbU=await ibsFB.ready,db=await getDb()
 let g=null;try{const s=await timeout(db.doc('gidx/'+u.uid).get(),10000);g=s.exists?s.data():null}catch{}
 if(!g&&await (await userNS())?.canEdit?.().catch(()=>false)){
 try{const ad=db.doc('accounts/'+ADMIN_ID),as=await ad.get();if(!as.exists)await ad.set({id:ADMIN_ID,name:'관리자',created:Date.now(),status:'active',g:u.uid,email:u.email||''});else await ad.update({g:u.uid,email:u.email||''})
 await db.doc('gidx/'+u.uid).set({id:ADMIN_ID});g={id:ADMIN_ID}}catch{}}
-if(!g){fbSt='none';if(me)signOut();fbPaint();return}
+if(!g){g=await fbCreate(u,db);if(!g){fbSt=fbSt==='dup'||fbSt==='err'?fbSt:'none';if(me)signOut();fbPaint();return}}
 let a=null;try{const s=await timeout(db.doc('accounts/'+g.id).get(),10000);a=s.exists?s.data():null}catch{}
 if(!a){fbSt='none';if(me)signOut();fbPaint();return}
 if(a.status==='pending'||a.status==='suspended'){fbSt=a.status;if(me)signOut();fbPaint();return}
@@ -1475,9 +1487,9 @@ if(authV(cur))goBack()
 function fbPaint(){
 if(!FBM)return
 $('lf').hidden=true;$('fbl').hidden=false;$('login').hidden=true
-const sch=fbSchool(fbU),M={none:'아직 이백쌉 계정이 없어요. 회원가입을 먼저 해 주세요.',pending:'가입 신청을 보냈어요. 관리자가 승인하면 이용할 수 있어요.',suspended:'이용이 정지된 계정이에요.'}
-$('fbl-m').textContent=fbSt==='ok'?'로그인됐어요.':(M[fbSt]||'불러오는 중…');$('fbl-s').hidden=fbSt!=='none'
-$('signup').hidden=!!me||fbSt!=='none'
+const sch=fbSchool(fbU),M={none:'불러오는 중…',dup:'이 학번으로 이미 가입한 계정이 있어요. 관리자에게 문의해 주세요.',err:'계정을 만들지 못했어요. 잠시 후 다시 들어와 주세요.',pending:'가입 신청을 보냈어요. 관리자가 승인하면 이용할 수 있어요.',suspended:'이용이 정지된 계정이에요.'}
+$('fbl-m').textContent=fbSt==='ok'?'로그인됐어요.':(M[fbSt]||'불러오는 중…');$('fbl-s').hidden=true
+$('signup').hidden=true
 // 가입 화면: 학교 계정이면 학번·이름 자동
 const nm=$('snm'),sn=$('ssn')
 if(sch){nm.value=fbName(fbU);sn.value=sch;nm.readOnly=sn.readOnly=true;$('ssn-f').hidden=false;$('sf-fh').textContent='학교 계정('+fbU.email+')이라 학번과 이름이 자동으로 들어갔어요. 아이디만 정하면 바로 가입돼요.'}
@@ -1512,7 +1524,7 @@ const out=()=>{signOut();ibsFB.signOut()}
 $('fbl-o').addEventListener('click',out)
 $('logout').addEventListener('click',()=>ibsFB.signOut())
 $('a-out').addEventListener('click',()=>ibsFB.signOut())
-document.addEventListener('view',e=>{if(e.detail==='login'||e.detail==='signup')fbPaint()})
+document.addEventListener('view',e=>{if(e.detail==='signup'){location.hash='login';return}if(e.detail==='login')fbPaint()})
 fbAuto()
 }
 // 수강계획 (학교 수강신청 과목)
