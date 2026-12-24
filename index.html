@@ -267,7 +267,7 @@ html.home .app{height:100vh;height:100dvh}
 .alt button{background:none;padding:4px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 <main class="main" id="v-login" hidden>
-<div class="auth" id="fbl" hidden><h1>로그인</h1><p class="hint" id="fbl-m" style="text-align:center"></p><form id="fbr" novalidate hidden><div class="fld"><label for="fbr-sn">학번</label><input id="fbr-sn" inputmode="numeric" placeholder="예: 26036" autocomplete="off" aria-describedby="fbr-sn-e"><p class="err" id="fbr-sn-e" hidden></p></div><div class="fld"><label for="fbr-nm">이름</label><input id="fbr-nm" placeholder="실명" autocomplete="name" aria-describedby="fbr-nm-e"><p class="err" id="fbr-nm-e" hidden></p></div><p class="err" id="fbr-e" hidden></p><button type="submit" class="go">가입 신청 보내기</button></form><button type="button" class="go" id="fbl-s">회원가입</button><p class="alt" style="margin-top:14px">다른 Google 계정으로 들어가려면 <button type="button" id="fbl-o">로그아웃</button></p></div>
+<div class="auth" id="fbl" hidden><h1>로그인</h1><p class="hint" id="fbl-m" style="text-align:center;word-break:keep-all;white-space:pre-line"></p><form id="fbr" novalidate hidden><div class="fld"><label for="fbr-sn">학번</label><input id="fbr-sn" inputmode="numeric" placeholder="예: 26000" autocomplete="off" aria-describedby="fbr-sn-e"><p class="err" id="fbr-sn-e" hidden></p></div><div class="fld"><label for="fbr-nm">이름</label><input id="fbr-nm" placeholder="실명" autocomplete="name" aria-describedby="fbr-nm-e"><p class="err" id="fbr-nm-e" hidden></p></div><p class="err" id="fbr-e" hidden></p><button type="submit" class="go">가입 신청 보내기</button></form><button type="button" class="go" id="fbl-s">회원가입</button><p class="alt" style="margin-top:14px">다른 Google 계정으로 들어가려면 <button type="button" id="fbl-o">로그아웃</button></p></div>
 <form class="auth" id="lf" novalidate>
 <h1>로그인</h1>
 <div class="fld">
@@ -1011,7 +1011,7 @@ html.dark .lgd li::before{opacity:.9}
 <li class="ga">학번은 명단 확인에만 쓰고 계정에 저장되지 않아요.</li>
 <li class="ga">이름과 아이디는 다른 사용자와 겹칠 수 없어요. 같은 이름의 친구가 있다면 관리자에게 문의해 주세요.</li>
 <li class="gf">처음 들어오면 <b>Google 계정으로 시작하기</b>를 눌러 학교 계정(gs학번@gs.hs.kr)으로 로그인하세요.</li>
-<li class="gf">처음 로그인하면 계정이 자동으로 만들어져요. 학교 계정이면 학번과 이름이 자동으로 들어가고 바로 이용할 수 있어요. 아이디는 이메일 앞부분(예: gs26036)으로 정해져요.</li>
+<li class="gf">처음 로그인하면 계정이 자동으로 만들어져요. 학교 계정이면 학번과 이름이 자동으로 들어가고 바로 이용할 수 있어요. 아이디는 이메일 앞부분(예: gs26000)으로 정해져요.</li>
 <li class="gf">학교 계정이 아니면 가입 신청이 자동으로 보내지고, 관리자가 승인하면 이용할 수 있어요.</li>
 <li class="gf">학번 하나에 계정 하나만 만들 수 있어요. 다음부터는 Google 로그인만 하면 자동으로 로그인돼요.</li>
 <li>학기별 과목, 개념 정리 노트, 공유 파일, 댓글 등 학습 자료는 로그인해야 이용할 수 있어요.</li>
@@ -1488,7 +1488,7 @@ if(authV(cur))goBack()
 function fbPaint(){
 if(!FBM)return
 $('lf').hidden=true;$('fbl').hidden=false;$('login').hidden=true
-const sch=fbSchool(fbU),M={none:'불러오는 중…',dup:'이 학번으로 이미 가입한 계정이 있어요. 관리자에게 문의해 주세요.',err:'계정을 만들지 못했어요. 잠시 후 다시 들어와 주세요.',req:'학번과 이름을 적어 가입 신청을 보내 주세요. 관리자가 확인한 뒤 승인해요.',pending:'가입 신청을 보냈어요. 관리자가 승인하면 이용할 수 있어요.',suspended:'이용이 정지된 계정이에요.'}
+const sch=fbSchool(fbU),M={none:'불러오는 중…',dup:'이 학번으로 이미 가입한 계정이 있어요. 관리자에게 문의해 주세요.',err:'계정을 만들지 못했어요. 잠시 후 다시 들어와 주세요.',req:'학번과 이름을 적어 가입 신청을 보내 주세요.\n관리자가 확인한 뒤 승인해요.',pending:'가입 신청을 보냈어요.\n관리자가 승인하면 이용할 수 있어요.',suspended:'이용이 정지된 계정이에요.'}
 $('fbl-m').textContent=fbSt==='ok'?'로그인됐어요.':(M[fbSt]||'불러오는 중…');$('fbl-s').hidden=true
 $('fbr').hidden=fbSt!=='req'
 if(fbSt==='pending'&&fbA?.rsno)$('fbl-m').textContent+=' ('+fbA.rsno+' '+fbA.name+')'
