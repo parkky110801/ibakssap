@@ -33,6 +33,8 @@ a{color:var(--ink);text-decoration:none}
 button{font:inherit;cursor:pointer;border:0}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+body:not(.fbm) .gf{display:none}
+body.fbm .ga{display:none!important}
 </style>
 </head>
 <body>
@@ -265,6 +267,7 @@ html.home .app{height:100vh;height:100dvh}
 .alt button{background:none;padding:4px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 <main class="main" id="v-login" hidden>
+<div class="auth" id="fbl" hidden><h1>로그인</h1><p class="hint" id="fbl-m"></p><button type="button" class="go" id="fbl-s">회원가입</button><p class="alt" style="margin-top:14px">다른 Google 계정으로 들어가려면 <button type="button" id="fbl-o">로그아웃</button></p></div>
 <form class="auth" id="lf" novalidate>
 <h1>로그인</h1>
 <div class="fld">
@@ -301,7 +304,7 @@ Google 계정으로 로그인
 <input id="snm" name="name" placeholder="한글 이름 또는 영문 이름" autocomplete="name" aria-describedby="snm-e">
 <p class="err" id="snm-e" hidden></p>
 </div>
-<div class="fld">
+<div class="fld" id="ssn-f">
 <label for="ssn">학번</label>
 <input id="ssn" name="sno" inputmode="numeric" placeholder="숫자만 입력" autocomplete="off" aria-describedby="ssn-e">
 <p class="err" id="ssn-e" hidden></p>
@@ -311,7 +314,7 @@ Google 계정으로 로그인
 <input id="sid" name="username" placeholder="영문, 숫자 4~20자" autocomplete="username" autocapitalize="off" spellcheck="false" aria-describedby="sid-e">
 <p class="err" id="sid-e" hidden></p>
 </div>
-<div class="fld">
+<div class="fld ga">
 <label for="spw">비밀번호</label>
 <div class="pw">
 <input id="spw" name="new-password" placeholder="영문, 숫자, 특수문자 포함 8자 이상" type="password" autocomplete="new-password" aria-describedby="spw-e">
@@ -319,7 +322,7 @@ Google 계정으로 로그인
 </div>
 <p class="err" id="spw-e" hidden></p>
 </div>
-<div class="fld">
+<div class="fld ga">
 <label for="spc">비밀번호 확인</label>
 <div class="pw">
 <input id="spc" name="confirm-password" type="password" autocomplete="new-password" aria-describedby="spc-e">
@@ -327,15 +330,15 @@ Google 계정으로 로그인
 </div>
 <p class="err" id="spc-e" hidden></p>
 </div>
-<p class="hint">이름과 학번이 44기 명단에 있으면 바로 가입돼요. 학번은 확인에만 쓰고 계정에 저장되지 않아요.</p>
+<p class="hint ga">이름과 학번이 44기 명단에 있으면 바로 가입돼요. 학번은 확인에만 쓰고 계정에 저장되지 않아요.</p><p class="hint gf" id="sf-fh"></p>
 <button type="submit" class="go" style="margin-top:8px">회원가입</button>
 <p class="err" id="sf-e" role="status" hidden></p>
-<div class="or">또는</div>
-<button type="button" class="ggl" id="ggl2">
+<div class="or ga">또는</div>
+<button type="button" class="ggl ga" id="ggl2">
 <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
 Google 계정으로 가입
 </button>
-<p class="alt">이미 계정이 있나요? <button type="button" id="tolog">로그인</button></p>
+<p class="alt ga">이미 계정이 있나요? <button type="button" id="tolog">로그인</button></p>
 </form>
 </main>
 
@@ -1004,16 +1007,22 @@ html.dark .lgd li::before{opacity:.9}
 <h2>1. 시작하기</h2>
 <p>내 기록 저장을 위한 기능이에요.</p>
 <ul>
-<li>오른쪽 위 <b>회원가입</b>을 눌러 이름, 학번, 아이디, 비밀번호를 입력하세요. 이름과 학번이 44기 명단에 있으면 바로 가입돼요.</li>
-<li>학번은 명단 확인에만 쓰고 계정에 저장되지 않아요.</li>
-<li>이름과 아이디는 다른 사용자와 겹칠 수 없어요. 같은 이름의 친구가 있다면 관리자에게 문의해 주세요.</li>
+<li class="ga">오른쪽 위 <b>회원가입</b>을 눌러 이름, 학번, 아이디, 비밀번호를 입력하세요. 이름과 학번이 44기 명단에 있으면 바로 가입돼요.</li>
+<li class="ga">학번은 명단 확인에만 쓰고 계정에 저장되지 않아요.</li>
+<li class="ga">이름과 아이디는 다른 사용자와 겹칠 수 없어요. 같은 이름의 친구가 있다면 관리자에게 문의해 주세요.</li>
+<li class="gf">처음 들어오면 <b>Google 계정으로 시작하기</b>를 눌러 학교 계정(gs학번@gs.hs.kr)으로 로그인하세요.</li>
+<li class="gf">학교 계정이면 학번과 이름이 자동으로 들어가요. <b>아이디</b>만 정하면 바로 가입돼요. 다음부터는 Google 로그인만 하면 자동으로 로그인돼요.</li>
+<li class="gf">학교 계정이 아니면 이름과 아이디를 입력해 가입 신청을 하세요. 관리자가 승인하면 이용할 수 있어요.</li>
+<li class="gf">아이디는 다른 사용자와 겹칠 수 없어요. 학번 하나에 계정 하나만 만들 수 있어요.</li>
 <li>학기별 과목, 개념 정리 노트, 공유 파일, 댓글 등 학습 자료는 로그인해야 이용할 수 있어요.</li>
 <li>로그인하면 수강계획과 성적이 계정에 저장돼요.</li>
-<li>수강계획, 성적, 학습 계획표, 공부 시간 기록, 즐겨찾기는 내 비밀번호로 암호화한 뒤 저장돼요. 관리자도, 서버를 운영하는 곳도 내용을 볼 수 없으니 안심하고 쓰세요.</li>
-<li>그래서 비밀번호를 잊어 임시 비밀번호를 받으면, 그 전에 저장한 수강계획과 성적은 다시 열 수 없어요. 비밀번호를 직접 바꿀 때는 기록이 그대로 남아요.</li>
+<li class="ga">수강계획, 성적, 학습 계획표, 공부 시간 기록, 즐겨찾기는 내 비밀번호로 암호화한 뒤 저장돼요. 관리자도, 서버를 운영하는 곳도 내용을 볼 수 없으니 안심하고 쓰세요.</li>
+<li class="ga">그래서 비밀번호를 잊어 임시 비밀번호를 받으면, 그 전에 저장한 수강계획과 성적은 다시 열 수 없어요. 비밀번호를 직접 바꿀 때는 기록이 그대로 남아요.</li>
 <li>로그인하지 않아도 수강계획과 성적 계산은 쓸 수 있어요. 다만 성적 점수는 저장되지 않아요.</li>
-<li>비밀번호를 잊었다면 로그인 화면의 <b>비밀번호 찾기</b>에서 아이디와 이름을 보내세요. 관리자가 본인인지 확인한 뒤 임시 비밀번호를 알려 줘요. 임시 비밀번호로 로그인하면 바로 새 비밀번호로 바꿔 주세요.</li>
-<li>내 계정 정보 화면에서 <b>비밀번호 변경</b>과 <b>회원 탈퇴</b>를 할 수 있어요. 탈퇴하면 계정과 수강계획, 성적, 오답 기록, 학습 계획표, 공부 시간 기록, 즐겨찾기가 지워지고, 원하면 내가 공유한 파일, 댓글, 질문과 답변도 함께 지울 수 있어요.</li>
+<li class="ga">비밀번호를 잊었다면 로그인 화면의 <b>비밀번호 찾기</b>에서 아이디와 이름을 보내세요. 관리자가 본인인지 확인한 뒤 임시 비밀번호를 알려 줘요. 임시 비밀번호로 로그인하면 바로 새 비밀번호로 바꿔 주세요.</li>
+<li class="gf">수강계획, 성적, 학습 계획표, 공부 시간 기록, 즐겨찾기는 내 계정에만 저장되고 다른 사용자는 볼 수 없어요.</li>
+<li class="gf">다른 Google 계정으로 바꾸려면 <b>로그아웃</b>한 뒤 다시 로그인하세요.</li>
+<li class="ga">내 계정 정보 화면에서 <b>비밀번호 변경</b>과 <b>회원 탈퇴</b>를 할 수 있어요. 탈퇴하면 계정과 수강계획, 성적, 오답 기록, 학습 계획표, 공부 시간 기록, 즐겨찾기가 지워지고, 원하면 내가 공유한 파일, 댓글, 질문과 답변도 함께 지울 수 있어요.</li>
 </ul>
 </section>
 <section>
@@ -1440,6 +1449,72 @@ resetForm(f);goBack()
 }catch(x){note('sf-e',failMsg(x))}
 finally{busy(f,false,'회원가입')}
 })
+
+// ===== Firebase 사이트(GitHub Pages): 학교 Google 계정으로 가입·로그인 =====
+// 학교 계정(gs학번@gs.hs.kr)은 학번·이름이 자동으로 들어가고 바로 가입, 다른 계정은 관리자 승인 후 이용
+const FBM=!!window.ibsFB
+let fbU=null,fbSt=''
+const fbSchool=u=>{const m=/^gs(\d{4,10})@gs\.hs\.kr$/i.exec(u?.email||'');return m?m[1]:''}
+const fbName=u=>String(u?.displayName||'').replace(/^\s*\d{4,10}\s*/,'').replace(/\s*\(?\d{4,10}\)?\s*$/,'').trim()
+async function fbAuto(){
+const u=fbU=await ibsFB.ready,db=await getDb()
+let g=null;try{const s=await timeout(db.doc('gidx/'+u.uid).get(),10000);g=s.exists?s.data():null}catch{}
+if(!g&&await (await userNS())?.canEdit?.().catch(()=>false)){
+try{const ad=db.doc('accounts/'+ADMIN_ID),as=await ad.get();if(!as.exists)await ad.set({id:ADMIN_ID,name:'관리자',created:Date.now(),status:'active',g:u.uid,email:u.email||''});else await ad.update({g:u.uid,email:u.email||''})
+await db.doc('gidx/'+u.uid).set({id:ADMIN_ID});g={id:ADMIN_ID}}catch{}}
+if(!g){fbSt='none';if(me)signOut();fbPaint();return}
+let a=null;try{const s=await timeout(db.doc('accounts/'+g.id).get(),10000);a=s.exists?s.data():null}catch{}
+if(!a){fbSt='none';if(me)signOut();fbPaint();return}
+if(a.status==='pending'||a.status==='suspended'){fbSt=a.status;if(me)signOut();fbPaint();return}
+fbSt='ok'
+try{const kd=db.doc('data/users/'+u.uid+'/k-'+a.id),ks=await timeout(kd.get(),10000);let k=ks.exists?ks.data().k:'';if(!k){k=b64(crypto.getRandomValues(new Uint8Array(32)));await timeout(kd.set({k,at:Date.now()}),10000)}savePK(k,true)}catch{}
+if(!me||me.id!==a.id||me.name!==a.name)signIn({id:a.id,name:a.name},true)
+fbPaint()
+if(authV(cur))goBack()
+}
+function fbPaint(){
+if(!FBM)return
+$('lf').hidden=true;$('fbl').hidden=false;$('login').hidden=true
+const sch=fbSchool(fbU),M={none:'아직 이백쌉 계정이 없어요. 회원가입을 먼저 해 주세요.',pending:'가입 신청을 보냈어요. 관리자가 승인하면 이용할 수 있어요.',suspended:'이용이 정지된 계정이에요.'}
+$('fbl-m').textContent=fbSt==='ok'?'로그인됐어요.':(M[fbSt]||'불러오는 중…');$('fbl-s').hidden=fbSt!=='none'
+$('signup').hidden=!!me||fbSt!=='none'
+// 가입 화면: 학교 계정이면 학번·이름 자동
+const nm=$('snm'),sn=$('ssn')
+if(sch){nm.value=fbName(fbU);sn.value=sch;nm.readOnly=sn.readOnly=true;$('ssn-f').hidden=false;$('sf-fh').textContent='학교 계정('+fbU.email+')이라 학번과 이름이 자동으로 들어갔어요. 아이디만 정하면 바로 가입돼요.'}
+else{nm.readOnly=false;sn.value='';$('ssn-f').hidden=true;$('sf-fh').textContent=fbU?'학교 계정('+'gs학번@gs.hs.kr'+')이 아니라서, 가입 신청 후 관리자가 승인하면 이용할 수 있어요.':''}
+}
+async function fbSignup(){
+const f=$('sf'),id=$('sid').value.trim(),sch=fbSchool(fbU),nm=sch?(fbName(fbU)||$('snm').value.trim()):$('snm').value.trim()
+note('sf-e','');err('spw','');err('spc','')
+const m={snm:!nm?'이름을 입력해 주세요.':nm.length>30?'이름이 너무 길어요.':'',ssn:'',sid:!id?'아이디를 입력해 주세요.':/^[A-Za-z0-9]{4,20}$/.test(id)?'':'아이디는 영문과 숫자로만 4~20자여야 해요.'}
+for(const k in m)err(k,m[k])
+const bad=Object.keys(m).find(k=>m[k]);if(bad){$(bad).focus();return}
+if(f.querySelector('.go').disabled)return
+busy(f,true,'가입 중…')
+try{const u=await ibsFB.ready,db=await getDb(),d=await accDoc(id)
+if((await timeout(db.doc('gidx/'+u.uid).get(),10000)).exists){note('sf-e','이 Google 계정으로 이미 가입했어요.');return}
+if((await timeout(d.get(),10000)).exists||id.toLowerCase()===ADMIN_ID){err('sid','이미 사용 중인 아이디예요.');$('sid').focus();return}
+if(!sch){const same=await timeout(db.collection('accounts').where('name','==',nm).get(),10000);if(same.size||nm==='관리자'){err('snm','이미 가입된 이름이에요. 같은 이름의 친구가 있다면 관리자에게 문의해 주세요.');$('snm').focus();return}}
+if(sch&&(await timeout(db.doc('used/s'+sch).get(),10000)).exists){note('sf-e','이 학번으로 이미 가입한 계정이 있어요.');return}
+await timeout(d.set({id,name:nm,created:Date.now(),status:sch?'active':'pending',g:u.uid,email:u.email||'',...(sch?{sno:sch}:{})}),10000)
+if(sch)await timeout(db.doc('used/s'+sch).set({at:Date.now()}),10000)
+await timeout(db.doc('gidx/'+u.uid).set({id}),10000)
+resetForm(f);await fbAuto()
+if(!sch)location.hash='login'
+}catch(x){note('sf-e',failMsg(x))}
+finally{busy(f,false,'회원가입')}
+}
+if(FBM){
+document.body.classList.add('fbm')
+$('sf').addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();fbSignup()},true)
+$('fbl-s').addEventListener('click',go('signup'))
+const out=()=>{signOut();ibsFB.signOut()}
+$('fbl-o').addEventListener('click',out)
+$('logout').addEventListener('click',()=>ibsFB.signOut())
+$('a-out').addEventListener('click',()=>ibsFB.signOut())
+document.addEventListener('view',e=>{if(e.detail==='login'||e.detail==='signup')fbPaint()})
+fbAuto()
+}
 // 수강계획 (학교 수강신청 과목)
 const SEMS=['2-1','2-2','3-1','3-2']
 const SEML={'2-1':'2학년 1학기','2-2':'2학년 2학기','3-1':'3학년 1학기','3-2':'3학년 2학기'}
@@ -2746,15 +2821,16 @@ try{const d=await accDoc(me.id),s=await timeout(d.get(),10000),a=s.data();if(awa
 const salt=crypto.getRandomValues(new Uint8Array(16)),nk=await dataKey(p1,salt),keep=(()=>{try{return!!localStorage.getItem(PKK)}catch{return false}})()
 for(const c of['plans','grades','wrong','todo','time','fav']){try{const dd=await accDocOf(c),sn=await dd.get();if(sn.exists){let o=null;try{o=await decObj(sn.data())}catch{}if(o)await timeout(dd.set({...await encObj(o,nk),updated:Date.now()}),10000)}}catch{}}
 await timeout(d.update({salt:b64(salt),hash:await hash(p1,salt),mustChange:false}),10000);savePK(nk,keep);pw.reset();note('cpm','비밀번호를 바꿨어요.');box.querySelector('.acwarn')?.remove()}catch{note('cpm','비밀번호를 바꾸지 못했어요.')}}
-box.append(pw)
+if(!FBM)box.append(pw)
 if(me.id.toLowerCase()===ADMIN_ID)return
 const del=el('form','acs acd');del.noValidate=true
 del.innerHTML='<h2>회원 탈퇴</h2><p class="pmeta">계정과 수강계획, 성적, 오답 기록, 학습 계획표, 공부 시간 기록, 즐겨찾기가 지워지고 되살릴 수 없어요.</p><label class="fchk"><input type="checkbox" id="dlall">내가 공유한 파일, 댓글, 질문과 답변도 함께 지우기</label><input type="password" id="dlpw" autocomplete="current-password" placeholder="비밀번호 확인" aria-label="비밀번호 확인"><button class="rpc" type="submit">탈퇴하기</button><p class="acm" id="dlm" role="status" hidden></p>'
+if(FBM){const x=del.querySelector('#dlpw');x.type='text';x.autocomplete='off';x.placeholder='확인을 위해 아이디 입력';x.setAttribute('aria-label','아이디 입력')}
 del.onsubmit=async e=>{e.preventDefault()
 const b=del.querySelector('button');if(b.disabled)return
 try{
 const d=await accDoc(me.id),s=await timeout(d.get(),10000),a=s.data()
-if(await hash($('dlpw').value,unb64(a.salt))!==a.hash){note('dlm','비밀번호가 올바르지 않아요.');return}
+if(FBM?$('dlpw').value.trim().toLowerCase()!==me.id.toLowerCase():await hash($('dlpw').value,unb64(a.salt))!==a.hash){note('dlm',FBM?'아이디가 올바르지 않아요.':'비밀번호가 올바르지 않아요.');return}
 b.disabled=true;note('dlm','지우는 중…')
 const db=await getDb(),sid=me.id
 if($('dlall').checked){
@@ -2779,6 +2855,7 @@ if(n!==A.length)await db.doc('qa/'+q.id).update({n}).catch(()=>{})}
 for(const x of(await feedAll()).filter(x=>x.sid===sid&&x.t==='file'))await unfeed(x.eid)
 for(const c of['plans','grades','wrong','todo','time','fav'])await (await accDocOf(c)).delete().catch(()=>{})
 if(a.rg)await db.doc('used/'+a.rg).delete().catch(()=>{})
+if(FBM){if(a.sno)await db.doc('used/s'+a.sno).delete().catch(()=>{});await (await accDocOf('k')).delete().catch(()=>{});if(a.g)await db.doc('gidx/'+a.g).delete().catch(()=>{})}
 await timeout(d.delete(),10000)
 signOut();location.hash=''
 }catch{note('dlm','탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.')}finally{b.disabled=false}}
@@ -2847,13 +2924,14 @@ const [A,I]=await Promise.all([accAll(),inboxAll()])
 A.sort((a,b)=>(a.created||0)-(b.created||0))
 box.replaceChildren(el('p','lead2','이용 정지와 경고를 관리해요. 정지된 사용자는 로그인할 수 없어요.'))
 const t=el('table','atb'),hd=el('thead');hd.innerHTML='<tr><th>이름</th><th>아이디</th><th>상태</th><th>경고</th><th>가입일</th><th>관리</th></tr>';t.append(hd)
-const tb=el('tbody'),ST={pending:'정상',suspended:'정지',active:'정상'}
+const tb=el('tbody'),ST={pending:'승인 대기',suspended:'정지',active:'정상'}
 for(const a of A){
 const tr=el('tr'),st=a.status||'active'
-for(const v of[a.name,a.id,ST[st]||st,String((a.warns||[]).length),a.created?new Date(a.created).toLocaleDateString('ko-KR'):'-'])tr.append(el('td','',v))
+for(const v of[a.name,a.id+(a.email?' · '+a.email:''),ST[st]||st,String((a.warns||[]).length),a.created?new Date(a.created).toLocaleDateString('ko-KR'):'-'])tr.append(el('td','',v))
 const td=el('td','acts')
 if(a._id===ADMIN_ID)td.append(el('span','pmeta','관리자'))
 else{
+if(st==='pending')td.append(btn('승인','btn2 sm',async()=>{await setAcc(a._id,{status:'active'});loadAdm()}))
 if(st==='suspended')td.append(btn('정지 해제','rpc sm',async()=>{await setAcc(a._id,{status:'active'});loadAdm()}))
 else td.append(btn('이용 정지','rpc sm',async()=>{await setAcc(a._id,{status:'suspended'});loadAdm()}))
 td.append(btn('경고','rpc sm',()=>{if(td.querySelector('form'))return;const f=el('form','wf');f.innerHTML='<input placeholder="경고 사유" aria-label="경고 사유" maxlength="200"><button class="btn2 sm" type="submit">보내기</button>';f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector('input').value.trim();if(!m)return;await setAcc(a._id,{warns:[...(a.warns||[]),{at:Date.now(),msg:m}]});loadAdm()};td.append(f);f.querySelector('input').focus()}))
@@ -2871,7 +2949,7 @@ const f=el('form','acs apf');f.noValidate=true
 f.innerHTML='<h2>명단 편집</h2><textarea id="ro-t" rows="12" placeholder="44001 홍길동&#10;44002 김철수" aria-label="명단"></textarea><label class="fchk">CSV나 텍스트 파일에서 불러오기 <input type="file" id="ro-f" accept=".csv,.txt,text/csv,text/plain"></label><p class="acm" id="ro-m" role="status" hidden></p><button class="btn2" type="submit">명단 저장</button>'
 // 가입 현황: 학번·이름·아이디, 임시 비밀번호 발급
 if(L.length){const G=h.exists?h.data().g||{}:{},byG={};for(const a of A)if(a.rg)byG[a.rg]=a
-const rows=[];for(const x of[...L].sort((a,b)=>a.sn.localeCompare(b.sn,undefined,{numeric:true}))){let a=null;for(const nm of altNm(x.nm)){const gid=G[await rhash(x.sn,nm)];if(gid&&byG[gid]){a=byG[gid];break}}rows.push({...x,a})}
+const rows=[];for(const x of[...L].sort((a,b)=>a.sn.localeCompare(b.sn,undefined,{numeric:true}))){let a=A.find(z=>z.sno&&String(z.sno)===String(x.sn))||null;if(!a)for(const nm of altNm(x.nm)){const gid=G[await rhash(x.sn,nm)];if(gid&&byG[gid]){a=byG[gid];break}}rows.push({...x,a})}
 rows.sort((x,y)=>(!x.a-!y.a)||x.sn.localeCompare(y.sn,undefined,{numeric:true}))
 const jn=rows.filter(r=>r.a).length,sc=el('section','acs');sc.append(el('h2','','가입 현황'),el('p','mypt','가입 '+jn+'명 · 미가입 '+(rows.length-jn)+'명'))
 const q=el('input','rsq');q.type='search';q.id='ro-q';q.placeholder='학번, 이름, 아이디 찾기';q.setAttribute('aria-label','가입 현황 찾기');sc.append(q)
@@ -2881,7 +2959,7 @@ for(const r of rows){const tr=el('tr'),a=r.a;tr.dataset.k=(r.sn+' '+r.nm+' '+(a?
 tr.append(el('td','',r.sn),el('td','',a&&!altNm(r.nm).includes(a.name)?r.nm+' (가입 이름: '+a.name+')':r.nm),el('td','',a?a.id:'미가입'),el('td','',a?.created?new Date(a.created).toLocaleDateString('ko-KR'):'-'))
 const td=el('td'),tw=el('div','acts');td.append(tw)
 if(a){const out=el('span','tpw');if(a.status==='suspended')tw.append(el('span','pmeta','정지됨 '))
-tw.append(btn('임시 비밀번호 발급','btn2 sm',async()=>{try{const pw=tempPw(),salt=crypto.getRandomValues(new Uint8Array(16));await setAcc(a._id,{salt:b64(salt),hash:await hash(pw,salt),mustChange:true});out.textContent='임시 비밀번호: '+pw;try{for(const e of await inboxAll())if(!e.done&&e.t==='pw'&&String(e.sid||'').toLowerCase()===a._id.toLowerCase())await markDone(e.key)}catch{}}catch{out.textContent='발급하지 못했어요.'}}),out)}
+if(!FBM)tw.append(btn('임시 비밀번호 발급','btn2 sm',async()=>{try{const pw=tempPw(),salt=crypto.getRandomValues(new Uint8Array(16));await setAcc(a._id,{salt:b64(salt),hash:await hash(pw,salt),mustChange:true});out.textContent='임시 비밀번호: '+pw;try{for(const e of await inboxAll())if(!e.done&&e.t==='pw'&&String(e.sid||'').toLowerCase()===a._id.toLowerCase())await markDone(e.key)}catch{}}catch{out.textContent='발급하지 못했어요.'}}),out)}
 tr.append(td);tb.append(tr)}
 t.append(tb);const wr=el('div','ascr');wr.append(t);sc.append(wr)
 q.oninput=()=>{const w=q.value.trim().toLowerCase();for(const tr of tb.rows)tr.hidden=!!w&&!tr.dataset.k.includes(w)}

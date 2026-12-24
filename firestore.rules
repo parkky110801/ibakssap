@@ -6,9 +6,27 @@ service cloud.firestore {
     function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function me(u) { return signed() && request.auth.uid == u; }
 
-    // 공용 데이터: 로그인(Google)한 사람은 읽고 쓰기
+    // 공용 데이터: Google 로그인한 사람은 읽고 쓰기
     match /{col}/{rest=**} {
-      allow read, write: if signed() && col in ['accounts','used','feed','nlike','cmt','sf','ex','qa','nq','stat'];
+      allow read, write: if signed() && col in ['used','feed','nlike','cmt','sf','ex','qa','nq','stat'];
+    }
+
+    // 사이트 계정: 학교 계정은 이메일의 학번과 맞을 때만 바로 승인, 그 밖에는 승인 대기로만 만들 수 있음
+    match /accounts/{id} {
+      allow read: if signed();
+      allow create: if admin() || (signed() && request.resource.data.g == request.auth.uid && (
+        request.resource.data.status == 'pending' ||
+        (request.resource.data.status == 'active' && request.auth.token.email_verified == true
+          && request.auth.token.email == 'gs' + request.resource.data.sno + '@gs.hs.kr')));
+      allow update: if admin() || (signed() && resource.data.g == request.auth.uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status','g','sno','email','id','warns']));
+      allow delete: if admin() || (signed() && resource.data.g == request.auth.uid);
+    }
+    // Google 계정 → 사이트 계정 연결
+    match /gidx/{u} {
+      allow read: if signed();
+      allow create, update: if me(u) && get(/databases/$(database)/documents/accounts/$(request.resource.data.id)).data.g == u;
+      allow delete: if me(u) || admin();
     }
 
     // 관리자 목록: 콘솔에서만 추가
