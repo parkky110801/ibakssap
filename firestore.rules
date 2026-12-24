@@ -1,0 +1,50 @@
+rules_version = '2';
+// 이백쌉 보안 규칙: 아티팩트 데이터 규칙과 같게 맞춤
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function me(u) { return signed() && request.auth.uid == u; }
+
+    // 공용 데이터: 로그인(Google)한 사람은 읽고 쓰기
+    match /{col}/{rest=**} {
+      allow read, write: if signed() && col in ['accounts','used','feed','nlike','cmt','sf','ex','qa','nq','stat'];
+    }
+
+    // 관리자 목록: 콘솔에서만 추가
+    match /admins/{u} {
+      allow read: if signed();
+      allow write: if false;
+    }
+
+    // 모두 읽기, 관리자만 쓰기
+    match /ops/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    match /note/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    match /quiz/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    match /flash/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    match /sum/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    match /notice/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    match /news/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    match /roster/{rest=**} { allow read: if signed(); allow write: if admin(); }
+
+    // 관리자만
+    match /rosterp/{rest=**} { allow read, write: if admin(); }
+
+    // 익명 실명·접수함: 본인 쓰기, 관리자와 본인 읽기
+    match /cmtid/{u}/{rest=**} { allow read: if admin() || me(u); allow write: if me(u); }
+    match /cmtid/{u} { allow read: if admin() || me(u); allow write: if me(u); }
+    match /inbox/{u}/{rest=**} { allow read: if admin() || me(u); allow write: if me(u); }
+    match /inbox/{u} { allow read: if admin() || me(u); allow write: if me(u); }
+
+    // 1:1 대화: 본인과 관리자
+    match /dm/{u}/{rest=**} { allow read, write: if admin() || me(u); }
+    match /dm/{u} { allow read, write: if admin() || me(u); }
+
+    // 개인 알림: 관리자가 쓰고 본인과 관리자가 읽음
+    match /ntf/{u}/{rest=**} { allow read: if admin() || me(u); allow write: if admin(); }
+    match /ntf/{u} { allow read: if admin() || me(u); allow write: if admin(); }
+
+    // 수강계획·성적·오답 등 암호화된 개인 기록: 본인만
+    match /data/users/{u}/{rest=**} { allow read, write: if me(u); }
+  }
+}
