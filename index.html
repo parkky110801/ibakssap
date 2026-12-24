@@ -2051,6 +2051,7 @@ async function unfeed(id){try{const db=await getDb();await timeout(db.doc('feed/
 async function feedAll(){const db=await getDb();if(!db)throw new Error('nodb');const q=await timeout(db.collection('feed').orderBy('at','desc').limit(5000).get(),10000);return q.docs.map(d=>({eid:d.id,...d.data()}))}
 // 관리자에게만 보이는 접수함: 가입 학번, 비밀번호 찾기, 건의, 신고, 노트 제출
 let cUid=null
+document.addEventListener('auth',()=>{cUid=null;try{myU=null}catch{}})
 async function claudeUid(){if(cUid)return cUid;const u=await userNS();cUid=(u&&await u.id().catch(()=>null))||null;if(!cUid)throw new Error('nodb');return cUid}
 async function toInbox(t,data){
 const db=await timeout(getDb(),15000).catch(()=>null);if(!db)throw new Error('nodb')
