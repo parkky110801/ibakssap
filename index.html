@@ -267,7 +267,7 @@ html.home .app{height:100vh;height:100dvh}
 .alt button{background:none;padding:4px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 <main class="main" id="v-login" hidden>
-<div class="auth" id="fbl" hidden><h1>로그인</h1><p class="hint" id="fbl-m"></p><button type="button" class="go" id="fbl-s">회원가입</button><p class="alt" style="margin-top:14px">다른 Google 계정으로 들어가려면 <button type="button" id="fbl-o">로그아웃</button></p></div>
+<div class="auth" id="fbl" hidden><h1>로그인</h1><p class="hint" id="fbl-m" style="text-align:center"></p><form id="fbr" novalidate hidden><div class="fld"><label for="fbr-sn">학번</label><input id="fbr-sn" inputmode="numeric" placeholder="예: 26036" autocomplete="off" aria-describedby="fbr-sn-e"><p class="err" id="fbr-sn-e" hidden></p></div><div class="fld"><label for="fbr-nm">이름</label><input id="fbr-nm" placeholder="실명" autocomplete="name" aria-describedby="fbr-nm-e"><p class="err" id="fbr-nm-e" hidden></p></div><p class="err" id="fbr-e" hidden></p><button type="submit" class="go">가입 신청 보내기</button></form><button type="button" class="go" id="fbl-s">회원가입</button><p class="alt" style="margin-top:14px">다른 Google 계정으로 들어가려면 <button type="button" id="fbl-o">로그아웃</button></p></div>
 <form class="auth" id="lf" novalidate>
 <h1>로그인</h1>
 <div class="fld">
@@ -1453,7 +1453,7 @@ finally{busy(f,false,'회원가입')}
 // ===== Firebase 사이트(GitHub Pages): 학교 Google 계정으로 가입·로그인 =====
 // 학교 계정(gs학번@gs.hs.kr)은 학번·이름이 자동으로 들어가고 바로 가입, 다른 계정은 관리자 승인 후 이용
 const FBM=!!window.ibsFB
-let fbU=null,fbSt=''
+let fbU=null,fbSt='',fbA=null
 const fbSchool=u=>{const m=/^gs(\d{4,10})@gs\.hs\.kr$/i.exec(u?.email||'');return m?m[1]:''}
 const fbName=u=>String(u?.displayName||'').replace(/^\s*\d{4,10}\s*/,'').replace(/\s*\(?\d{4,10}\)?\s*$/,'').trim()
 // 처음 Google 로그인하면 계정을 자동으로 만듦: 학교 계정은 바로 가입, 다른 계정은 승인 대기
@@ -1477,7 +1477,8 @@ await db.doc('gidx/'+u.uid).set({id:ADMIN_ID});g={id:ADMIN_ID}}catch{}}
 if(!g){g=await fbCreate(u,db);if(!g){fbSt=fbSt==='dup'||fbSt==='err'?fbSt:'none';if(me)signOut();fbPaint();return}}
 let a=null;try{const s=await timeout(db.doc('accounts/'+g.id).get(),10000);a=s.exists?s.data():null}catch{}
 if(!a){fbSt='none';if(me)signOut();fbPaint();return}
-if(a.status==='pending'||a.status==='suspended'){fbSt=a.status;if(me)signOut();fbPaint();return}
+fbA=a
+if(a.status==='pending'||a.status==='suspended'){fbSt=a.status==='pending'&&!a.rsno?'req':a.status;if(me)signOut();fbPaint();return}
 fbSt='ok'
 try{const kd=db.doc('data/users/'+u.uid+'/k-'+a.id),ks=await timeout(kd.get(),10000);let k=ks.exists?ks.data().k:'';if(!k){k=b64(crypto.getRandomValues(new Uint8Array(32)));await timeout(kd.set({k,at:Date.now()}),10000)}savePK(k,true)}catch{}
 if(!me||me.id!==a.id||me.name!==a.name)signIn({id:a.id,name:a.name},true)
@@ -1487,8 +1488,10 @@ if(authV(cur))goBack()
 function fbPaint(){
 if(!FBM)return
 $('lf').hidden=true;$('fbl').hidden=false;$('login').hidden=true
-const sch=fbSchool(fbU),M={none:'불러오는 중…',dup:'이 학번으로 이미 가입한 계정이 있어요. 관리자에게 문의해 주세요.',err:'계정을 만들지 못했어요. 잠시 후 다시 들어와 주세요.',pending:'가입 신청을 보냈어요. 관리자가 승인하면 이용할 수 있어요.',suspended:'이용이 정지된 계정이에요.'}
+const sch=fbSchool(fbU),M={none:'불러오는 중…',dup:'이 학번으로 이미 가입한 계정이 있어요. 관리자에게 문의해 주세요.',err:'계정을 만들지 못했어요. 잠시 후 다시 들어와 주세요.',req:'학번과 이름을 적어 가입 신청을 보내 주세요. 관리자가 확인한 뒤 승인해요.',pending:'가입 신청을 보냈어요. 관리자가 승인하면 이용할 수 있어요.',suspended:'이용이 정지된 계정이에요.'}
 $('fbl-m').textContent=fbSt==='ok'?'로그인됐어요.':(M[fbSt]||'불러오는 중…');$('fbl-s').hidden=true
+$('fbr').hidden=fbSt!=='req'
+if(fbSt==='pending'&&fbA?.rsno)$('fbl-m').textContent+=' ('+fbA.rsno+' '+fbA.name+')'
 $('signup').hidden=true
 // 가입 화면: 학교 계정이면 학번·이름 자동
 const nm=$('snm'),sn=$('ssn')
@@ -1522,6 +1525,13 @@ $('sf').addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagat
 $('fbl-s').addEventListener('click',go('signup'))
 const out=()=>{signOut();ibsFB.signOut()}
 $('fbl-o').addEventListener('click',out)
+$('fbr').addEventListener('submit',async e=>{e.preventDefault();const f=$('fbr'),sn=$('fbr-sn').value.trim(),nm=$('fbr-nm').value.trim()
+const m={'fbr-sn':!sn?'학번을 입력해 주세요.':/^\d{4,10}$/.test(sn)?'':'학번은 숫자로만 입력해 주세요.','fbr-nm':!nm?'이름을 입력해 주세요.':nm.length>30?'이름이 너무 길어요.':''}
+for(const k in m)err(k,m[k]);note('fbr-e','')
+const bad=Object.keys(m).find(k=>m[k]);if(bad){$(bad).focus();return}
+const b=f.querySelector('.go');if(b.disabled)return;b.disabled=true
+try{const db=await getDb();if((await timeout(db.doc('used/s'+sn).get(),10000)).exists){err('fbr-sn','이 학번으로 이미 가입한 계정이 있어요.');return}
+await timeout(db.doc('accounts/'+fbA.id).update({name:nm,rsno:sn,rq:Date.now()}),10000);await fbAuto()}catch(x){note('fbr-e',failMsg(x))}finally{b.disabled=false}})
 $('logout').addEventListener('click',()=>ibsFB.signOut())
 $('a-out').addEventListener('click',()=>ibsFB.signOut())
 document.addEventListener('view',e=>{if(e.detail==='signup'){location.hash='login';return}if(e.detail==='login')fbPaint()})
@@ -2939,11 +2949,11 @@ const t=el('table','atb'),hd=el('thead');hd.innerHTML='<tr><th>이름</th><th>�
 const tb=el('tbody'),ST={pending:'승인 대기',suspended:'정지',active:'정상'}
 for(const a of A){
 const tr=el('tr'),st=a.status||'active'
-for(const v of[a.name,a.id+(a.email?' · '+a.email:''),ST[st]||st,String((a.warns||[]).length),a.created?new Date(a.created).toLocaleDateString('ko-KR'):'-'])tr.append(el('td','',v))
+for(const v of[a.name+(a.sno||a.rsno?' ('+(a.sno||a.rsno)+')':''),a.id+(a.email?' · '+a.email:''),(ST[st]||st)+(st==='pending'&&!a.rsno?' · 정보 입력 전':''),String((a.warns||[]).length),a.created?new Date(a.created).toLocaleDateString('ko-KR'):'-'])tr.append(el('td','',v))
 const td=el('td','acts')
 if(a._id===ADMIN_ID)td.append(el('span','pmeta','관리자'))
 else{
-if(st==='pending')td.append(btn('승인','btn2 sm',async()=>{await setAcc(a._id,{status:'active'});loadAdm()}))
+if(st==='pending')td.append(btn('승인','btn2 sm',async()=>{await setAcc(a._id,{status:'active',...(a.rsno&&!a.sno?{sno:a.rsno}:{})});if(a.rsno&&!a.sno)try{await (await getDb()).doc('used/s'+a.rsno).set({at:Date.now()})}catch{}loadAdm()}))
 if(st==='suspended')td.append(btn('정지 해제','rpc sm',async()=>{await setAcc(a._id,{status:'active'});loadAdm()}))
 else td.append(btn('이용 정지','rpc sm',async()=>{await setAcc(a._id,{status:'suspended'});loadAdm()}))
 td.append(btn('경고','rpc sm',()=>{if(td.querySelector('form'))return;const f=el('form','wf');f.innerHTML='<input placeholder="경고 사유" aria-label="경고 사유" maxlength="200"><button class="btn2 sm" type="submit">보내기</button>';f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector('input').value.trim();if(!m)return;await setAcc(a._id,{warns:[...(a.warns||[]),{at:Date.now(),msg:m}]});loadAdm()};td.append(f);f.querySelector('input').focus()}))
