@@ -30,18 +30,21 @@ service cloud.firestore {
     // 관리자만
     match /rosterp/{rest=**} { allow read, write: if admin(); }
 
-    // 아래는 사이트 계정(a_<아이디>) 기준 공간. 서버가 사이트 비밀번호를 확인할 수 없어서,
-    // 사이트에 들어온 사람은 경로를 알면 읽고 쓸 수 있음. 목록 보기는 관리자만.
-    match /cmtid/{u} { allow get, write: if signed(); allow list: if admin(); }
-    match /cmtid/{u}/{rest=**} { allow read, write: if signed(); }
-    match /inbox/{u} { allow get, write: if signed(); allow list: if admin(); }
-    match /inbox/{u}/{rest=**} { allow read, write: if signed(); }
-    match /dm/{u} { allow get, write: if signed(); allow list: if admin(); }
-    match /dm/{u}/{rest=**} { allow read, write: if signed(); }
-    match /ntf/{u} { allow get: if signed(); allow list, write: if admin(); }
-    match /ntf/{u}/{rest=**} { allow read: if signed(); allow write: if admin(); }
+    // 익명 실명·접수함: 본인 쓰기, 관리자와 본인 읽기
+    match /cmtid/{u}/{rest=**} { allow read: if admin() || me(u); allow write: if me(u); }
+    match /cmtid/{u} { allow read: if admin() || me(u); allow write: if me(u); }
+    match /inbox/{u}/{rest=**} { allow read: if admin() || me(u); allow write: if me(u); }
+    match /inbox/{u} { allow read: if admin() || me(u); allow write: if me(u); }
 
-    // 수강계획·성적·오답 등: 비밀번호로 암호화된 개인 기록
-    match /data/users/{u}/{d} { allow get, write: if signed(); }
+    // 1:1 대화: 본인과 관리자
+    match /dm/{u}/{rest=**} { allow read, write: if admin() || me(u); }
+    match /dm/{u} { allow read, write: if admin() || me(u); }
+
+    // 개인 알림: 관리자가 쓰고 본인과 관리자가 읽음
+    match /ntf/{u}/{rest=**} { allow read: if admin() || me(u); allow write: if admin(); }
+    match /ntf/{u} { allow read: if admin() || me(u); allow write: if admin(); }
+
+    // 수강계획·성적·오답 등 암호화된 개인 기록: 본인만
+    match /data/users/{u}/{rest=**} { allow read, write: if me(u); }
   }
 }
